@@ -1,0 +1,53 @@
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pay with Bank Card – KSh 100</title>
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    body { font-family: Arial; text-align: center; margin-top: 50px; }
+    #card-element { width: 400px; margin: 20px auto; padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
+    button { padding: 12px 30px; background: #5469d4; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Pay KSh 100 with Bank Card</h2>
+  <div id="card-element"></div>
+  <button id="pay-button">Pay Now</button>
+  <p id="result" style="margin-top:20px; font-weight:bold;"></p>
+
+  <script>
+    // CHANGE THIS TO YOUR REAL PUBLIC KEY (from Stripe dashboard)
+    const stripe = Stripe('pk_test_************');
+
+    // This will be filled automatically when you open the page
+    let clientSecret = new URLSearchParams(window.location.search).get('secret');
+
+    if (!clientSecret) {
+      document.getElementById('result').textContent = "No payment not found!";
+      document.getElementById('result').style.color = "red";
+    } else {
+      const elements = stripe.elements({ clientSecret });
+      const card = elements.create('card', { style: { base: { fontSize: '18px' } } });
+      card.mount('#card-element');
+
+      document.getElementById('pay-button').onclick = () => {
+        stripe.confirmCardPayment(clientSecret, {
+          payment_method: { card: card }
+        }).then(result => {
+          if (result.error) {
+            document.getElementById('result').textContent = result.error.message;
+            document.getElementById('result').style.color = "red";
+          } else {
+            document.getElementById('result').textContent = "Payment SUCCESSFUL! KSh 100 received";
+            document.getElementById('result').style.color = "green";
+          }
+        });
+      };
+    }
+  </script>
+</body>
+</html>
+
